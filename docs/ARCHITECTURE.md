@@ -15,7 +15,7 @@ flowchart LR
   Q --> Redis[("Redis 7")]
   Q --> Worker["NestJS worker"]
   Worker --> PG
-  Worker --> AI["Deterministic / OpenAI / Anthropic"]
+  Worker --> AI["Deterministic / simulated / OpenAI / Anthropic"]
   Worker --> Channel
   API --> Obs["Logs / metrics / health"]
   Worker --> Obs

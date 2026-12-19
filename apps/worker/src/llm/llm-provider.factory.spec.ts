@@ -1,19 +1,14 @@
 import { createLlmProvider } from './llm-provider.factory';
-import { LLMConfig } from './llm.types';
+import { LLMProviderName } from './llm.types';
 
-function baseConfig(overrides: Partial<LLMConfig> = {}): LLMConfig {
+function baseConfig(
+  overrides: Partial<{ provider: LLMProviderName; apiKey: string | null }> = {},
+) {
   return {
     provider: 'deterministic',
     apiKey: null,
-    modelRouter: 'gpt-4o-mini',
-    modelResolver: 'gpt-4o-mini',
-    modelCritic: 'gpt-4o-mini',
-    timeoutMs: 30000,
-    maxOutputTokens: 700,
-    temperature: 0.2,
-    enableFallback: true,
     ...overrides,
-  };
+  } as { provider: LLMProviderName; apiKey: string | null };
 }
 
 describe('createLlmProvider', () => {
@@ -34,6 +29,13 @@ describe('createLlmProvider', () => {
       baseConfig({ provider: 'anthropic', apiKey: 'sk-ant-test' }),
     );
     expect(provider.providerName).toBe('anthropic');
+  });
+
+  it('returns a provider named "simulated" for offline structured calls', () => {
+    const provider = createLlmProvider(
+      baseConfig({ provider: 'simulated' }),
+    );
+    expect(provider.providerName).toBe('simulated');
   });
 
   it('deterministic provider throws when generateStructured is called', async () => {

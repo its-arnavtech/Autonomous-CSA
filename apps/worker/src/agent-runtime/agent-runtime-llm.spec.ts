@@ -20,6 +20,7 @@ function mockLlmService(
     isEnabled: jest.fn().mockReturnValue(enabled),
     isFallbackEnabled: jest.fn().mockReturnValue(fallbackEnabled),
     providerName: 'openai',
+    getProviderNameForTask: jest.fn().mockReturnValue('openai'),
     getModelForTask: jest.fn().mockReturnValue('gpt-4o-mini'),
     generateStructured: fail
       ? jest.fn().mockRejectedValue(new Error('API timeout'))

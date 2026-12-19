@@ -50,15 +50,15 @@ Tradeoff:
 - Good enough for early ticket/timeline pages.
 - Real-time updates will need polling, SSE, or WebSockets later.
 
-## Stubbed Agent Decision
+## Provider-Routed Agent Decisions
 
-The worker still writes a hardcoded `ROUTER_DECISION` payload.
+Router, Resolver, and Critic can use separate OpenAI, Anthropic, simulated, or deterministic profiles. Retriever remains a deterministic tenant-scoped database tool.
 
 Tradeoff:
 
-- Keeps Phase 1 focused on persistence and async orchestration.
-- Provides a stable event shape for the UI.
-- No actual OpenAI, RAG, policy checks, or tool calls are implemented yet.
+- Per-stage routing supports cost/quality experiments and independent model upgrades.
+- The simulated provider exercises structured validation and telemetry without pretending to prove live-model quality.
+- Keeping retrieval database-owned prevents fabricated knowledge records, but semantic embeddings and external vector infrastructure remain future work.
 
 ## Minimal UI
 

@@ -13,6 +13,7 @@
 ## Agent Runtime
 
 - [Architecture](ARCHITECTURE.md): Router/Retriever/Resolver/Critic flow and persistence boundaries.
+- [AI agent configuration](AI_AGENT_CONFIGURATION.md): task-level providers, models, fallback, and synthetic evaluation.
 - [Queue failures](QUEUE_FAILURES.md): retry, failure, dead-letter, and replay operations.
 
 ## Knowledge And Guardrails
@@ -71,5 +72,6 @@
 - [v1 release notes](RELEASE_NOTES_V1.md)
 - [Known limitations](KNOWN_LIMITATIONS.md)
 - [Demo script](DEMO_SCRIPT.md)
+- [Salesforce APM alignment](SALESFORCE_APM_ALIGNMENT.md): JD mapping, measured outputs, gaps, and XYZ resume entry.
 
 The final validation report and known-limitations document are authoritative for v1.0.

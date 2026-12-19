@@ -302,14 +302,16 @@ export class AgentRuntimeService {
       let llmMeta: AgentLlmMeta = DETERMINISTIC_META;
 
       const canUseLlm =
-        this.llmService?.isEnabled() === true &&
         params.llmTask != null &&
+        this.llmService?.isEnabled(params.llmTask) === true &&
         params.llmSystemPrompt != null &&
         params.llmUserPrompt != null &&
         params.llmValidate != null;
 
       if (canUseLlm) {
-        const llmProvider = this.llmService.providerName;
+        const llmProvider = this.llmService.getProviderNameForTask(
+          params.llmTask!,
+        );
         const llmModel = this.llmService.getModelForTask(params.llmTask!);
         const stopLlmTimer = startTimer();
 

@@ -1,7 +1,22 @@
 export type LLMTask = 'ROUTER' | 'RESOLVER' | 'CRITIC';
 
+export type LLMProviderName =
+  | 'deterministic'
+  | 'simulated'
+  | 'openai'
+  | 'anthropic';
+
+export type LLMTaskConfig = {
+  provider: LLMProviderName;
+  apiKey: string | null;
+  model: string;
+  timeoutMs: number;
+  maxOutputTokens: number;
+  temperature: number;
+};
+
 export type LLMConfig = {
-  provider: 'deterministic' | 'openai' | 'anthropic';
+  provider: LLMProviderName;
   apiKey: string | null;
   modelRouter: string;
   modelResolver: string;
@@ -10,6 +25,7 @@ export type LLMConfig = {
   maxOutputTokens: number;
   temperature: number;
   enableFallback: boolean;
+  taskConfigs: Record<LLMTask, LLMTaskConfig>;
 };
 
 export type LLMUsage = {

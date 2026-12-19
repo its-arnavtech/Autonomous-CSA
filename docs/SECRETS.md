@@ -5,7 +5,7 @@
 - `JWT_ACCESS_SECRET`
 - `JWT_REFRESH_SECRET`
 - `METRICS_AUTH_TOKEN` for production-like metrics exposure
-- `AI_API_KEY` when `AI_PROVIDER` is `openai` or `anthropic`
+- `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, backward-compatible `AI_API_KEY`, or task-specific `AI_<TASK>_API_KEY` when a stage uses a live provider
 
 ## Rules
 
