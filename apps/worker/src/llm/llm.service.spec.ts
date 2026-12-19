@@ -43,6 +43,14 @@ describe('LlmService', () => {
     });
   });
 
+  it('is enabled for simulated structured calls', () => {
+    withEnv({ AI_PROVIDER: 'simulated', AI_API_KEY: undefined }, () => {
+      const svc = new LlmService();
+      expect(svc.isEnabled()).toBe(true);
+      expect(svc.providerName).toBe('simulated');
+    });
+  });
+
   it('fallback is enabled by default', () => {
     withEnv({ AI_PROVIDER: undefined, AI_ENABLE_FALLBACK: undefined }, () => {
       const svc = new LlmService();
@@ -69,6 +77,26 @@ describe('LlmService', () => {
         const svc = new LlmService();
         expect(svc.getModelForTask('ROUTER')).toBe('gpt-4o');
         expect(svc.getModelForTask('RESOLVER')).toBe('gpt-4o-mini');
+      },
+    );
+  });
+
+  it('routes providers independently by task', () => {
+    withEnv(
+      {
+        AI_PROVIDER: 'simulated',
+        AI_ROUTER_PROVIDER: 'openai',
+        AI_ROUTER_API_KEY: 'sk-router',
+        AI_RESOLVER_PROVIDER: 'anthropic',
+        AI_RESOLVER_API_KEY: 'sk-resolver',
+        AI_CRITIC_PROVIDER: 'simulated',
+      },
+      () => {
+        const svc = new LlmService();
+        expect(svc.providerName).toBe('mixed');
+        expect(svc.getProviderNameForTask('ROUTER')).toBe('openai');
+        expect(svc.getProviderNameForTask('RESOLVER')).toBe('anthropic');
+        expect(svc.getProviderNameForTask('CRITIC')).toBe('simulated');
       },
     );
   });

@@ -30,6 +30,7 @@
     "lint": "pnpm --filter @agentic-support/db build && pnpm --filter @agentic-support/observability build && turbo lint",
     "typecheck": "pnpm --filter @agentic-support/db build && pnpm --filter @agentic-support/observability build && turbo typecheck",
     "test": "turbo test && node --test scripts/lib/postgres-tools.test.mjs scripts/lib/staging-tools.test.mjs",
+    "ai:evaluate": "pnpm --filter @apps/worker ai:evaluate",
     "staging:redis:check": "node scripts/redis-bullmq-check.mjs",
     "staging:local:up": "node scripts/staging-local.mjs up",
     "staging:local:down": "node scripts/staging-local.mjs down",

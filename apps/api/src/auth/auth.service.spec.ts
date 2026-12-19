@@ -66,10 +66,15 @@ describe('AuthService', () => {
     );
     passwordService.hashPassword.mockResolvedValue('hashed-password');
     tokenService.createRefreshToken.mockReturnValue('refresh-token');
-    tokenService.verifyRefreshToken.mockReturnValue({ exp: 1_800_000, sid: 'session_1' });
+    tokenService.verifyRefreshToken.mockReturnValue({
+      exp: 1_800_000,
+      sid: 'session_1',
+    });
     tokenService.createAccessToken.mockReturnValue('access-token');
     tokenService.hashRefreshToken.mockReturnValue('refresh-hash');
-    tokenService.getRefreshExpiry.mockReturnValue(new Date('2026-06-21T00:00:00.000Z'));
+    tokenService.getRefreshExpiry.mockReturnValue(
+      new Date('2026-06-21T00:00:00.000Z'),
+    );
     prisma.user.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({
       id: 'user_1',
       email: 'owner@example.com',
@@ -174,6 +179,8 @@ describe('AuthService', () => {
 
   it('refresh rotates the stored refresh session', async () => {
     const { prisma, tokenService, service } = createService();
+    const existingExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const rotatedExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
     const tx = {
       refreshSession: {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -189,12 +196,12 @@ describe('AuthService', () => {
       .mockReturnValueOnce('new-hash');
     tokenService.createRefreshToken.mockReturnValue('new-refresh-token');
     tokenService.createAccessToken.mockReturnValue('new-access-token');
-    tokenService.getRefreshExpiry.mockReturnValue(new Date('2026-06-22T00:00:00.000Z'));
+    tokenService.getRefreshExpiry.mockReturnValue(rotatedExpiry);
     prisma.refreshSession.findUnique.mockResolvedValue({
       id: 'session_1',
       tokenHash: 'old-hash',
       revokedAt: null,
-      expiresAt: new Date('2026-06-21T00:00:00.000Z'),
+      expiresAt: existingExpiry,
       userAgent: 'browser',
       ipAddress: '127.0.0.1',
       user: {
@@ -250,7 +257,9 @@ describe('AuthService', () => {
     tokenService.hashRefreshToken.mockReturnValue('old-hash');
     tokenService.createRefreshToken.mockReturnValue('new-refresh-token');
     tokenService.createAccessToken.mockReturnValue('new-access-token');
-    tokenService.getRefreshExpiry.mockReturnValue(new Date('2026-06-22T00:00:00.000Z'));
+    tokenService.getRefreshExpiry.mockReturnValue(
+      new Date('2026-06-22T00:00:00.000Z'),
+    );
     prisma.refreshSession.findUnique.mockResolvedValue({
       id: 'session_1',
       tokenHash: 'old-hash',

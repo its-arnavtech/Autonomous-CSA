@@ -8,7 +8,7 @@ A production-oriented agentic customer-support platform using a Router, Retrieve
 
 - Multi-tenant organizations with first-party authentication, rotating refresh sessions, HttpOnly cookies, and OWNER/ADMIN/AGENT/VIEWER RBAC.
 - Ticket, message, timeline, agent-run, step, knowledge-retrieval, guardrail, approval, and draft lifecycles.
-- Router, Retriever, Resolver, and Critic orchestration with OpenAI/Anthropic abstractions and deterministic local fallback.
+- Router, Retriever, Resolver, and Critic orchestration with task-level OpenAI/Anthropic routing, no-key simulated structured calls, and deterministic local fallback.
 - Signed inbound channel webhooks, durable idempotency, conversation threading, customer matching, and attachment metadata sanitization.
 - Transactional outbound delivery with bounded retries, delivery callbacks, dead-letter visibility, and authorized replay.
 - Structured logging, correlation IDs, Prometheus metrics, health/readiness, distributed rate limiting, backup/restore, and failure drills.
@@ -25,7 +25,7 @@ flowchart LR
   API --> Redis[("Redis / BullMQ")]
   Redis --> Worker["NestJS worker"]
   Worker --> DB
-  Worker --> LLM["Deterministic, OpenAI, or Anthropic provider"]
+  Worker --> LLM["Deterministic, simulated, OpenAI, or Anthropic provider"]
   Worker --> Provider
 ```
 
@@ -67,9 +67,19 @@ pnpm.cmd demo:down
 pnpm.cmd demo:reset
 ```
 
+## AI Agent Evaluation
+
+```powershell
+pnpm.cmd ai:evaluate
+```
+
+This runs six synthetic support scenarios through 18 structured Router, Resolver, and Critic calls using the no-key simulated provider, then writes `run-output/ai-agent-evaluation.json`. See [AI agent configuration](docs/AI_AGENT_CONFIGURATION.md) and [Salesforce APM alignment](docs/SALESFORCE_APM_ALIGNMENT.md). Synthetic results are evaluation evidence, not production performance.
+
 ## Verified Results
 
 Final local validation on June 17, 2026 passed 212 automated tests (90 API, 91 worker, 7 web, 24 script utilities), lint, typecheck, build, Prisma validation, 13 fresh/idempotent migrations, all three production Docker image builds, PostgreSQL 18.4 backup/restore, and Redis/BullMQ compatibility. The final bounded mock-channel drill issued 20 local requests at concurrency 5: p50 75 ms, p95 329 ms, p99 364 ms, 0% request errors, and 9 duplicate deliveries suppressed. These are local verification measurements, not production capacity or an SLA.
+
+The July 16, 2026 AI-agent enhancement passes 220 automated tests (91 API, 98 worker, 7 web, 24 script utilities), worker lint/typecheck/build, shared-package builds, and the 18-call synthetic evaluation.
 
 ## Repository
 

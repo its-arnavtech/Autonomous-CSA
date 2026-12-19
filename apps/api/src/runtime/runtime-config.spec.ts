@@ -106,7 +106,8 @@ describe('runtime configuration validation', () => {
         NODE_ENV: 'production',
         APP_ENV: 'staging',
         PORT: '3001',
-        DATABASE_URL: 'postgresql://postgres:postgres@postgres-staging.internal:5432/app',
+        DATABASE_URL:
+          'postgresql://postgres:postgres@postgres-staging.internal:5432/app',
         REDIS_URL: 'rediss://redis-staging.internal:6379',
         JWT_ACCESS_SECRET: 'this-is-a-safe-access-secret-for-tests-123',
         JWT_REFRESH_SECRET: 'this-is-a-safe-refresh-secret-for-tests-456',
@@ -174,7 +175,7 @@ describe('runtime configuration validation', () => {
         REDIS_URL: 'redis://localhost:6379',
         AI_PROVIDER: 'openai',
       }),
-    ).toThrow(/AI_API_KEY/);
+    ).toThrow(/API key/);
 
     expect(() =>
       loadWorkerRuntimeConfig({
@@ -183,6 +184,42 @@ describe('runtime configuration validation', () => {
         DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/app',
         REDIS_URL: 'redis://localhost:6379',
         AI_PROVIDER: 'deterministic',
+        METRICS_AUTH_TOKEN: 'metrics-token',
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      loadWorkerRuntimeConfig({
+        NODE_ENV: 'production',
+        PORT: '3002',
+        DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/app',
+        REDIS_URL: 'redis://localhost:6379',
+        AI_PROVIDER: 'simulated',
+        METRICS_AUTH_TOKEN: 'metrics-token',
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      loadWorkerRuntimeConfig({
+        NODE_ENV: 'production',
+        PORT: '3002',
+        DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/app',
+        REDIS_URL: 'redis://localhost:6379',
+        AI_PROVIDER: 'simulated',
+        AI_ROUTER_PROVIDER: 'openai',
+        METRICS_AUTH_TOKEN: 'metrics-token',
+      }),
+    ).toThrow(/AI_ROUTER_PROVIDER=openai/);
+
+    expect(() =>
+      loadWorkerRuntimeConfig({
+        NODE_ENV: 'production',
+        PORT: '3002',
+        DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/app',
+        REDIS_URL: 'redis://localhost:6379',
+        AI_PROVIDER: 'simulated',
+        AI_ROUTER_PROVIDER: 'openai',
+        OPENAI_API_KEY: 'sk-test',
         METRICS_AUTH_TOKEN: 'metrics-token',
       }),
     ).not.toThrow();

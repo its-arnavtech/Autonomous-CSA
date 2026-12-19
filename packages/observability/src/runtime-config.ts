@@ -77,7 +77,7 @@ export type WorkerRuntimeConfig = {
   metricsAuthToken?: string;
   queue: ApiRuntimeConfig['queue'];
   llm: {
-    provider: 'deterministic' | 'openai' | 'anthropic';
+    provider: 'deterministic' | 'simulated' | 'openai' | 'anthropic';
     apiKey?: string;
     enableFallback: boolean;
   };
@@ -721,18 +721,68 @@ export function loadWorkerRuntimeConfig(
   const provider =
     (env.AI_PROVIDER?.trim().toLowerCase() as
       | 'deterministic'
+      | 'simulated'
       | 'openai'
       | 'anthropic'
       | undefined) ?? 'deterministic';
 
-  if (!['deterministic', 'openai', 'anthropic'].includes(provider)) {
-    errors.push('AI_PROVIDER must be deterministic, openai, or anthropic');
+  const validProviders = [
+    'deterministic',
+    'simulated',
+    'openai',
+    'anthropic',
+  ] as const;
+
+  if (!validProviders.includes(provider)) {
+    errors.push(
+      'AI_PROVIDER must be deterministic, simulated, openai, or anthropic',
+    );
   }
 
-  const apiKey = env.AI_API_KEY?.trim();
-  if (provider !== 'deterministic' && !apiKey) {
-    errors.push('AI_API_KEY is required when AI_PROVIDER is openai or anthropic');
+  const taskProviders = ['ROUTER', 'RESOLVER', 'CRITIC'].map((task) => ({
+    task,
+    provider:
+      (env[`AI_${task}_PROVIDER`]?.trim().toLowerCase() as
+        | 'deterministic'
+        | 'simulated'
+        | 'openai'
+        | 'anthropic'
+        | undefined) ?? provider,
+  }));
+
+  for (const taskConfig of taskProviders) {
+    if (!validProviders.includes(taskConfig.provider)) {
+      errors.push(
+        `AI_${taskConfig.task}_PROVIDER must be deterministic, simulated, openai, or anthropic`,
+      );
+      continue;
+    }
+
+    const taskKey = env[`AI_${taskConfig.task}_API_KEY`]?.trim();
+    const providerKey =
+      taskConfig.provider === 'openai'
+        ? env.OPENAI_API_KEY?.trim()
+        : taskConfig.provider === 'anthropic'
+          ? env.ANTHROPIC_API_KEY?.trim()
+          : undefined;
+    const sharedKey = env.AI_API_KEY?.trim();
+
+    if (
+      taskConfig.provider !== 'deterministic' &&
+      taskConfig.provider !== 'simulated' &&
+      !taskKey &&
+      !providerKey &&
+      !sharedKey
+    ) {
+      errors.push(
+        `An API key is required for AI_${taskConfig.task}_PROVIDER=${taskConfig.provider}`,
+      );
+    }
   }
+  const apiKey =
+    env.AI_API_KEY?.trim() ??
+    env.OPENAI_API_KEY?.trim() ??
+    env.ANTHROPIC_API_KEY?.trim();
 
   const config: WorkerRuntimeConfig = {
     nodeEnv,
